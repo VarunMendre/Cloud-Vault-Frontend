@@ -26,9 +26,8 @@ import { useAuth } from "../context/AuthContext";
 import LoadingOverlay from "../components/LoadingOverlay";
 import GlobalToast from "../components/GlobalToast";
 
-const isLandingDomain = 
-  window.location.hostname === "cloudvault.cloud" || 
-  window.location.hostname === "www.cloudvault.cloud";
+const isLandingDomain =
+  window.location.hostname === "cloudvault.varunmendre.cloud";
 
 const router = createBrowserRouter([
   {

@@ -114,15 +114,7 @@ const LandingPage = () => {
   const [isProductMotionPaused, setIsProductMotionPaused] = useState(false);
 
   const handleGetStarted = () => {
-    const isLandingDomain =
-      window.location.hostname === "cloudvault.cloud" ||
-      window.location.hostname === "www.cloudvault.cloud";
-
-    if (isLandingDomain) {
-      window.location.href = "https://app.cloudvault.cloud/login";
-    } else {
-      navigate("/login");
-    }
+    navigate("/login");
   };
 
   return (
