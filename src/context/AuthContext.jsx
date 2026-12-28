@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
+import { LANDING_HOST } from "../constants/urls";
 
 const AuthContext = createContext();
 
@@ -35,6 +36,11 @@ export const AuthProvider = ({ children }) => {
   }, [BASE_URL]);
 
   useEffect(() => {
+    if (window.location.hostname === LANDING_HOST) {
+      setIsAuthenticating(false);
+      return;
+    }
+
     fetchUser();
   }, [fetchUser]);
 

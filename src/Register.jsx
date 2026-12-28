@@ -7,6 +7,7 @@ import { loginWithGoogle } from "./apis/loginWithGoogle";
 import { Alert, AlertDescription } from "./components/lightswind/alert";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "./components/lightswind/input-otp";
 import { PasswordStrengthIndicator } from "./components/lightswind/password-strength-indicator";
+import { LANDING_ORIGIN } from "./constants/urls";
 import "./AuthPages.css";
 
 const Register = () => {
@@ -207,10 +208,10 @@ const Register = () => {
             <p>Start with free storage, add the files you need, and decide how you share them.</p>
           </div>
 
-          <Link className="auth-brand" to="/landing" aria-label="CloudVault home">
+          <a className="auth-brand" href={LANDING_ORIGIN} aria-label="CloudVault home">
             <span className="auth-brand-mark"><Cloud size={23} aria-hidden="true" /></span>
             <span>CloudVault</span>
-          </Link>
+          </a>
 
           <ul className="auth-benefits" aria-label="CloudVault features">
             <li><span className="auth-benefit-icon"><CheckCircle size={18} aria-hidden="true" /></span>Start with 500 MB of free storage</li>

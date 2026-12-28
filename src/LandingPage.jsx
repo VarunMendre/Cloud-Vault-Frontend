@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { ArrowRight, Check, Cloud, Folder, HardDrive, Link2, Pause, Play, Share2 } from "lucide-react";
+import { APP_ORIGIN } from "./constants/urls";
 import "./LandingPage.css";
 
 import dashboardImage from "./assets/screenshots/cloudvault-drive-dashboard.png";
@@ -109,12 +110,11 @@ const faqs = [
 ];
 
 const LandingPage = () => {
-  const navigate = useNavigate();
   const [billingPeriod, setBillingPeriod] = useState("monthly");
   const [isProductMotionPaused, setIsProductMotionPaused] = useState(false);
 
   const handleGetStarted = () => {
-    navigate("/login");
+    window.location.assign(`${APP_ORIGIN}/register`);
   };
 
   return (
@@ -136,7 +136,7 @@ const LandingPage = () => {
           </div>
 
           <div className="landing-nav-actions">
-            <Link className="landing-sign-in" to="/login">Sign in</Link>
+            <a className="landing-sign-in" href={`${APP_ORIGIN}/login`}>Sign in</a>
             <button className="landing-button landing-button-compact" type="button" onClick={handleGetStarted}>
               Get started
             </button>

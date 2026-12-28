@@ -1,4 +1,11 @@
+import { useEffect } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import {
+  APP_HOST,
+  APP_ORIGIN,
+  LANDING_HOST,
+  LANDING_ORIGIN,
+} from "../constants/urls";
 import DirectoryView from "../DirectoryView";
 import Register from "../Register";
 
@@ -26,8 +33,20 @@ import { useAuth } from "../context/AuthContext";
 import LoadingOverlay from "../components/LoadingOverlay";
 import GlobalToast from "../components/GlobalToast";
 
-const isLandingDomain =
-  window.location.hostname === "cloudvault.varunmendre.cloud";
+const isLandingDomain = window.location.hostname === LANDING_HOST;
+const isAppDomain = window.location.hostname === APP_HOST;
+const landingOnlyPaths = new Set([
+  "/",
+  "/landing",
+  "/privacy-policy",
+  "/terms-of-service",
+  "/refund-policy",
+  "/contact-us",
+]);
+const shouldRedirectToApp =
+  isLandingDomain && !landingOnlyPaths.has(window.location.pathname);
+const shouldRedirectToLanding =
+  isAppDomain && window.location.pathname === "/landing";
 
 const router = createBrowserRouter([
   {
@@ -125,6 +144,22 @@ const router = createBrowserRouter([
 
 function App() {
   const { isAuthenticating } = useAuth();
+
+  useEffect(() => {
+    if (shouldRedirectToApp) {
+      const appUrl = new URL(
+        `${window.location.pathname}${window.location.search}${window.location.hash}`,
+        APP_ORIGIN
+      );
+      window.location.replace(appUrl);
+    } else if (shouldRedirectToLanding) {
+      window.location.replace(LANDING_ORIGIN);
+    }
+  }, []);
+
+  if (shouldRedirectToApp || shouldRedirectToLanding) {
+    return null;
+  }
 
   // Define public routes that shouldn't show the "Authenticating" overlay
   const publicRoutes = ["/landing", "/login", "/register", "/privacy-policy", "/terms-of-service", "/refund-policy", "/contact-us", "/"];

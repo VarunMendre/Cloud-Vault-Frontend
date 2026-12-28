@@ -6,6 +6,7 @@ import { Cloud, Folder, Loader2, LockKeyhole, Share2 } from "lucide-react";
 import { loginWithGoogle } from "./apis/loginWithGoogle";
 import { Alert, AlertDescription } from "./components/lightswind/alert";
 import { useAuth } from "./context/AuthContext";
+import { LANDING_ORIGIN } from "./constants/urls";
 import "./AuthPages.css";
 
 const Login = () => {
@@ -132,10 +133,10 @@ const Login = () => {
             <p>Find your files, manage your storage, and share with the people you choose.</p>
           </div>
 
-          <Link className="auth-brand" to="/landing" aria-label="CloudVault home">
+          <a className="auth-brand" href={LANDING_ORIGIN} aria-label="CloudVault home">
             <span className="auth-brand-mark"><Cloud size={23} aria-hidden="true" /></span>
             <span>CloudVault</span>
-          </Link>
+          </a>
 
           <ul className="auth-benefits" aria-label="CloudVault features">
             <li><span className="auth-benefit-icon"><Folder size={18} aria-hidden="true" /></span>Keep files organized in one workspace</li>
