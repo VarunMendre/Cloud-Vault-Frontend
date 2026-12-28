@@ -4,10 +4,69 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cloud Vault</title>
+    <meta name="description" content="CloudVault is a file storage and sharing service. Organize your files, import selected files from Google Drive, and share with controlled access." />
+    <link rel="canonical" href="https://cloudvault.varunmendre.cloud/" />
+    <meta property="og:title" content="CloudVault — file storage and sharing" />
+    <meta property="og:description" content="Store, organize, and share your files with CloudVault." />
+    <title>CloudVault — file storage and sharing</title>
+    <script>
+      if (window.location.hostname === "app.cloudvault.varunmendre.cloud") {
+        document.documentElement.classList.add("app-host");
+      }
+    </script>
+    <style>
+      .app-host #public-homepage-fallback {
+        display: none;
+      }
+
+      #public-homepage-fallback {
+        max-width: 760px;
+        margin: 48px auto;
+        padding: 24px;
+        color: #172033;
+        font-family: system-ui, sans-serif;
+        line-height: 1.6;
+      }
+
+      #public-homepage-fallback a {
+        color: #155eef;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main id="public-homepage-fallback">
+        <header>
+          <a href="https://cloudvault.varunmendre.cloud/" aria-label="CloudVault home">CloudVault</a>
+          <nav aria-label="Account">
+            <a href="https://app.cloudvault.varunmendre.cloud/login">Sign in</a>
+            <a href="https://app.cloudvault.varunmendre.cloud/register">Create an account</a>
+          </nav>
+        </header>
+        <h1>File storage and sharing with CloudVault</h1>
+        <p>
+          CloudVault helps you store files, organize them in folders, and share
+          them with people you choose using viewer or editor permissions.
+        </p>
+        <h2>What you can do</h2>
+        <ul>
+          <li>Upload files and organize them in folders.</li>
+          <li>Import individual files you select from Google Drive; CloudVault does not automatically sync your Drive.</li>
+          <li>Share files and folders with controlled access.</li>
+          <li>Manage your account, storage, and subscription in the CloudVault application.</li>
+        </ul>
+        <p>
+          Google sign-in is optional. Signing in with Google does not give
+          CloudVault access to your Google Drive; Drive access is requested
+          separately only when you choose to import files.
+        </p>
+        <footer>
+          <a href="https://cloudvault.varunmendre.cloud/privacy-policy">Privacy Policy</a>
+          <a href="https://cloudvault.varunmendre.cloud/terms-of-service">Terms of Service</a>
+          <a href="https://cloudvault.varunmendre.cloud/contact-us">Contact</a>
+        </footer>
+      </main>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
