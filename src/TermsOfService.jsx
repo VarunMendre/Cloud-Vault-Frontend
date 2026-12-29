@@ -52,6 +52,7 @@ const TermsOfService = () => {
                                     <ul className="space-y-3">
                                         {[
                                             'Upload any content that is illegal, harmful, or violates copyright laws.',
+                                            'Create, upload, store, or share non-consensual intimate imagery, including AI-generated non-consensual intimate imagery (NCII). CloudVault does not provide AI image generation or use Google APIs to create or distribute this content.',
                                             'Attempt to breach the security of the platform or access other users\' data.',
                                             'Use the service for any unauthorized automated access or scraping.'
                                         ].map((text, i) => (

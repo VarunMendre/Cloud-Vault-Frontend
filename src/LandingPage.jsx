@@ -204,6 +204,9 @@ const LandingPage = () => {
                 <p>Pick files from Google Drive to import. Your Drive does not sync automatically.</p>
               </article>
             </div>
+            <p className="landing-hero-note">
+              Google APIs are used only for sign-in and files you select to import from Drive. CloudVault does not provide AI image generation or use Google APIs to create or distribute AI-generated non-consensual intimate imagery (NCII). Creating, uploading, storing, or sharing non-consensual intimate imagery, including AI-generated imagery, is prohibited.
+            </p>
           </div>
         </section>
 
