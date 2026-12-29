@@ -139,6 +139,131 @@
   box-shadow: 0 12px 40px rgb(15 23 42 / 5%);
 }
 
+.auth-card-scene {
+  width: 100%;
+  perspective: 1200px;
+}
+
+.auth-card-flipper {
+  position: relative;
+  width: 100%;
+  transform-style: preserve-3d;
+  transition: transform 760ms cubic-bezier(0.22, 0.75, 0.25, 1.12);
+}
+
+.auth-card-scene.is-success .auth-card-flipper {
+  transform: rotateY(180deg) scale(1.01);
+}
+
+.auth-card-face {
+  backface-visibility: hidden;
+}
+
+.auth-card-back {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  text-align: center;
+  transform: rotateY(180deg);
+}
+
+.auth-card-back h2 {
+  margin: 0;
+  color: var(--cv-text);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+
+.auth-card-back p {
+  max-width: 30ch;
+  margin: 10px 0 0;
+  color: var(--cv-text-muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.auth-success-icon {
+  display: grid;
+  width: 72px;
+  height: 72px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #BBF7D0;
+  border-radius: 50%;
+  color: var(--cv-success);
+  background: var(--cv-success-background);
+}
+
+.auth-callback-main {
+  display: grid;
+  width: min(100%, 480px);
+  min-height: calc(100svh - clamp(48px, 10vw, 128px));
+  place-items: center;
+  margin-inline: auto;
+}
+
+.auth-callback-front {
+  display: grid;
+  min-height: 260px;
+  align-content: center;
+  justify-items: center;
+  gap: 20px;
+  text-align: center;
+}
+
+.auth-callback-front h2 {
+  margin: 0;
+  color: var(--cv-text);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+
+.auth-callback-front p {
+  margin: 10px 0 0;
+  color: var(--cv-text-muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.auth-callback-loader {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border: 1px solid #DBEAFE;
+  border-radius: 50%;
+  color: var(--cv-primary);
+  background: #EFF6FF;
+}
+
+.auth-card-scene.is-success .auth-success-icon {
+  animation: auth-success-mark-in 560ms cubic-bezier(0.2, 0.8, 0.25, 1.2) 260ms both;
+}
+
+@keyframes auth-success-mark-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.45) rotate(-120deg);
+  }
+
+  68% {
+    opacity: 1;
+    transform: scale(1.12) rotate(12deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
 .auth-card-heading {
   margin-bottom: 30px;
 }

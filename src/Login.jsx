@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
 import DOMPurify from "dompurify";
-import { Cloud, Folder, Loader2, LockKeyhole, Share2 } from "lucide-react";
+import { Check, Cloud, Folder, Loader2, LockKeyhole, Share2 } from "lucide-react";
 import { loginWithGoogle } from "./apis/loginWithGoogle";
 import { useAuth } from "./context/AuthContext";
 import { LANDING_ORIGIN } from "./constants/urls";
@@ -20,6 +20,7 @@ const Login = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [isGithubLoading, setIsGithubLoading] = useState(false);
+  const [loginSuccess, setLoginSuccess] = useState(false);
   const navigate = useNavigate();
 
   const oauthContainerRef = useRef(null);
@@ -45,6 +46,12 @@ const Login = () => {
     const timer = window.setTimeout(() => clearEviction(), 100);
     return () => window.clearTimeout(timer);
   }, [evictionReason, clearEviction]);
+
+  useEffect(() => {
+    if (!loginSuccess) return undefined;
+    const timer = window.setTimeout(() => navigate("/"), 1250);
+    return () => window.clearTimeout(timer);
+  }, [loginSuccess, navigate]);
 
   const loginWithGitHubHandler = () => {
     setIsGithubLoading(true);
@@ -103,7 +110,7 @@ const Login = () => {
         setIsLoading(false);
       } else {
         await refreshUser();
-        navigate("/");
+        setLoginSuccess(true);
       }
     } catch (error) {
       console.error("Error:", error);
@@ -112,7 +119,7 @@ const Login = () => {
     }
   };
 
-  const isProviderDisabled = isGoogleLoading || isGithubLoading || isLoading;
+  const isProviderDisabled = isGoogleLoading || isGithubLoading || isLoading || loginSuccess;
 
   return (
     <div className="auth-page">
@@ -139,104 +146,124 @@ const Login = () => {
         </aside>
 
         <main className="auth-main" id="auth-form">
-          <section className="auth-card" aria-labelledby="login-title">
-            <header className="auth-card-heading">
-              <h2 id="login-title">Welcome back</h2>
-              <p>Sign in to continue to your CloudVault workspace.</p>
-            </header>
+          <section
+            className={`auth-card-scene${loginSuccess ? " is-success" : ""}`}
+            aria-labelledby={loginSuccess ? "login-success-title" : "login-title"}
+            aria-live={loginSuccess ? "polite" : undefined}
+          >
+            <div className="auth-card-flipper">
+              <div className="auth-card auth-card-face auth-card-front" aria-hidden={loginSuccess}>
+                <header className="auth-card-heading">
+                  <h2 id="login-title">Welcome back</h2>
+                  <p>Sign in to continue to your CloudVault workspace.</p>
+                </header>
 
-            <form className="auth-form" onSubmit={handleSubmit}>
-              <div className="auth-field">
-                <label htmlFor="email">Email address</label>
-                <input
-                  className="auth-input"
-                  type="email"
-                  id="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="you@example.com"
-                  autoComplete="username"
-                  required
-                />
-              </div>
-
-              <div className="auth-field">
-                <label htmlFor="password">Password</label>
-                <input
-                  className="auth-input"
-                  type="password"
-                  id="password"
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  placeholder="Enter your password"
-                  autoComplete="current-password"
-                  required
-                />
-              </div>
-
-              <button className="auth-primary-button" type="submit" disabled={isLoading}>
-                {isLoading ? <><Loader2 size={18} className="animate-spin" aria-hidden="true" />Signing in…</> : "Sign in"}
-              </button>
-            </form>
-
-            <div className="auth-divider"><span>Or continue with</span></div>
-
-            <div className="auth-provider-list" ref={oauthContainerRef}>
-              <div className="auth-google-wrap">
-                <div className={`auth-provider-button auth-google-visual${isProviderDisabled ? " is-disabled" : ""}`} aria-hidden="true">
-                  {isGoogleLoading ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <GoogleMark />}
-                  {isGoogleLoading ? "Signing in…" : "Continue with Google"}
-                </div>
-                {!isProviderDisabled && (
-                  <div className="auth-google-capture">
-                    <GoogleLogin
-                      onSuccess={async (credentialResponse) => {
-                        setIsGoogleLoading(true);
-                        try {
-                          const data = await loginWithGoogle(credentialResponse.credential);
-                          if (data.error) {
-                            showToast(data.error, "error");
-                            setIsGoogleLoading(false);
-                            return;
-                          }
-                          await refreshUser();
-                          navigate("/");
-                        } catch (error) {
-                          console.error("Google login error:", error);
-                          showToast("Google login failed. Please try again.", "error");
-                          setIsGoogleLoading(false);
-                        }
-                      }}
-                      shape="rectangular"
-                      theme="outline"
-                      text="continue_with"
-                      size="large"
-                      width={googleBtnWidth}
-                      onError={() => {
-                        setIsGoogleLoading(false);
-                        showToast("Google sign-in was cancelled or failed.", "error");
-                      }}
+                <form className="auth-form" onSubmit={handleSubmit}>
+                  <div className="auth-field">
+                    <label htmlFor="email">Email address</label>
+                    <input
+                      className="auth-input"
+                      type="email"
+                      id="email"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      placeholder="you@example.com"
+                      autoComplete="username"
+                      required
+                      disabled={loginSuccess}
                     />
                   </div>
-                )}
+
+                  <div className="auth-field">
+                    <label htmlFor="password">Password</label>
+                    <input
+                      className="auth-input"
+                      type="password"
+                      id="password"
+                      name="password"
+                      value={formData.password}
+                      onChange={handleChange}
+                      placeholder="Enter your password"
+                      autoComplete="current-password"
+                      required
+                      disabled={loginSuccess}
+                    />
+                  </div>
+
+                  <button className="auth-primary-button" type="submit" disabled={isLoading || loginSuccess}>
+                    {isLoading ? <><Loader2 size={18} className="animate-spin" aria-hidden="true" />Signing in…</> : "Sign in"}
+                  </button>
+                </form>
+
+                <div className="auth-divider"><span>Or continue with</span></div>
+
+                <div className="auth-provider-list" ref={oauthContainerRef}>
+                  <div className="auth-google-wrap">
+                    <div className={`auth-provider-button auth-google-visual${isProviderDisabled ? " is-disabled" : ""}`} aria-hidden="true">
+                      {isGoogleLoading ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <GoogleMark />}
+                      {isGoogleLoading ? "Signing in…" : "Continue with Google"}
+                    </div>
+                    {!isProviderDisabled && (
+                      <div className="auth-google-capture">
+                        <GoogleLogin
+                          onSuccess={async (credentialResponse) => {
+                            setIsGoogleLoading(true);
+                            try {
+                              const data = await loginWithGoogle(credentialResponse.credential);
+                              if (data.error) {
+                                showToast(data.error, "error");
+                                setIsGoogleLoading(false);
+                                return;
+                              }
+                              await refreshUser();
+                              setLoginSuccess(true);
+                            } catch (error) {
+                              console.error("Google login error:", error);
+                              showToast("Google login failed. Please try again.", "error");
+                              setIsGoogleLoading(false);
+                            }
+                          }}
+                          shape="rectangular"
+                          theme="outline"
+                          text="continue_with"
+                          size="large"
+                          width={googleBtnWidth}
+                          onError={() => {
+                            setIsGoogleLoading(false);
+                            showToast("Google sign-in was cancelled or failed.", "error");
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <button
+                    className="auth-provider-button"
+                    type="button"
+                    onClick={loginWithGitHubHandler}
+                    disabled={isProviderDisabled}
+                  >
+                    {isGithubLoading ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <GitHubMark />}
+                    {isGithubLoading ? "Redirecting…" : "Continue with GitHub"}
+                  </button>
+                </div>
+
+                <p className="auth-switch-copy">
+                  New to CloudVault? <Link className="auth-inline-link" to="/register" tabIndex={loginSuccess ? -1 : undefined}>Create an account</Link>
+                </p>
               </div>
 
-              <button
-                className="auth-provider-button"
-                type="button"
-                onClick={loginWithGitHubHandler}
-                disabled={isProviderDisabled}
-              >
-                {isGithubLoading ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <GitHubMark />}
-                {isGithubLoading ? "Redirecting…" : "Continue with GitHub"}
-              </button>
+              <div className="auth-card auth-card-face auth-card-back" aria-hidden={!loginSuccess}>
+                <span className="auth-success-icon" aria-hidden="true">
+                  <Check size={34} strokeWidth={3} />
+                </span>
+                <div>
+                  <h2 id="login-success-title">You’re signed in!</h2>
+                  <p>Welcome back to CloudVault. Taking you to your workspace…</p>
+                </div>
+              </div>
             </div>
-
-            <p className="auth-switch-copy">
-              New to CloudVault? <Link className="auth-inline-link" to="/register">Create an account</Link>
-            </p>
           </section>
         </main>
       </div>

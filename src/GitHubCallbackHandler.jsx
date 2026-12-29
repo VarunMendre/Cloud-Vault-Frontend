@@ -1,10 +1,12 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { loginWithGitHub } from "./apis/loginWithGitHub";
-import { Loader2 } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
+import "./AuthPages.css";
 
 const GitHubCallbackHandler = () => {
   const navigate = useNavigate();
+  const [loginSuccess, setLoginSuccess] = useState(false);
 
   useEffect(() => {
     const handleGitHubCallback = async () => {
@@ -23,7 +25,7 @@ const GitHubCallbackHandler = () => {
             navigate("/login");
           } else {
             console.log("✅ GitHub User Data:", data);
-            navigate("/");
+            setLoginSuccess(true);
           }
         } catch (err) {
           console.error("GitHub login error:", err);
@@ -35,25 +37,42 @@ const GitHubCallbackHandler = () => {
     handleGitHubCallback();
   }, [navigate]);
 
-  return (
-    <div className="flex items-center justify-center min-vh-100 h-screen bg-[#fafdff]">
-      <div className="p-8 rounded-2xl glass-effect shadow-medium max-w-md w-full animate-fadeIn border-2 border-[#E6FAF5] bg-white flex flex-col items-center gap-6">
-        <div className="relative">
-          <div className="w-16 h-16 rounded-full bg-[#E6FAF5] flex items-center justify-center">
-            <Loader2 className="w-8 h-8 text-[#66B2D6] animate-spin" />
-          </div>
-          <div className="absolute inset-0 rounded-full border-2 border-[#66B2D6] opacity-20 animate-ping"></div>
-        </div>
-        
-        <div className="text-center">
-          <h2 className="text-2xl font-bold text-[#2C3E50] mb-2">Authenticating</h2>
-          <p className="text-[#A3C5D9] font-medium">Securing your connection to GitHub...</p>
-        </div>
+  useEffect(() => {
+    if (!loginSuccess) return undefined;
+    const timer = window.setTimeout(() => navigate("/"), 1250);
+    return () => window.clearTimeout(timer);
+  }, [loginSuccess, navigate]);
 
-        <div className="w-full bg-[#fafdff] rounded-full h-1.5 overflow-hidden">
-          <div className="h-full bg-[#66B2D6] rounded-full animate-progressIndeterminate"></div>
-        </div>
-      </div>
+  return (
+    <div className="auth-page auth-callback-page">
+      <main className="auth-main auth-callback-main">
+        <section
+          className={`auth-card-scene${loginSuccess ? " is-success" : ""}`}
+          aria-labelledby={loginSuccess ? "github-success-title" : "github-auth-title"}
+          aria-live={loginSuccess ? "polite" : undefined}
+        >
+          <div className="auth-card-flipper">
+            <div className="auth-card auth-card-face auth-callback-front" aria-hidden={loginSuccess}>
+              <span className="auth-callback-loader" aria-hidden="true">
+                <Loader2 size={30} className="animate-spin" />
+              </span>
+              <div>
+                <h2 id="github-auth-title">Authenticating</h2>
+                <p>Securing your connection to GitHub…</p>
+              </div>
+            </div>
+            <div className="auth-card auth-card-face auth-card-back" aria-hidden={!loginSuccess}>
+              <span className="auth-success-icon" aria-hidden="true">
+                <Check size={34} strokeWidth={3} />
+              </span>
+              <div>
+                <h2 id="github-success-title">You’re signed in!</h2>
+                <p>Welcome back to CloudVault. Taking you to your workspace…</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
     </div>
   );
 };
