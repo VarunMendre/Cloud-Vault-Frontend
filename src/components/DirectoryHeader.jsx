@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { Cloud, Crown, Share2, Users, Settings } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
 import "./DirectoryHeader.css";
 
 export const BASE_URL = import.meta.env.VITE_BASE_URL;
@@ -14,9 +15,13 @@ function DirectoryHeader({
   userPicture = "",
   userRole = "User",
   subscriptionId = null,
-  subscriptionStatus = "active",
+  subscriptionStatus,
 }) {
   const navigate = useNavigate();
+  const { user: authUser } = useAuth();
+  const currentSubscriptionId = subscriptionId ?? authUser?.subscriptionId;
+  const currentSubscriptionStatus =
+    subscriptionStatus ?? authUser?.subscriptionStatus ?? "active";
 
   const handleProfileClick = () => {
     navigate("/settings");
@@ -44,7 +49,7 @@ function DirectoryHeader({
           {/* Right side: Navigation Links + Profile */}
           <div className="flex items-center gap-1 sm:gap-4 min-w-0">
             {/* Subscription Status Badge — hide on very small screens */}
-            {subscriptionStatus?.toLowerCase() === "paused" && (
+            {currentSubscriptionStatus?.toLowerCase() === "paused" && (
               <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-amber-500 text-white rounded-full animate-pulse shadow-md border border-amber-400">
                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
@@ -57,16 +62,16 @@ function DirectoryHeader({
             <div className="flex items-center gap-1 sm:gap-2">
               {/* Upgrade/Subscription Link */}
               <button
-                onClick={() => navigate(subscriptionId ? "/subscription" : "/plans")}
+                onClick={() => navigate(currentSubscriptionId ? "/subscription" : "/plans")}
                 className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 rounded-lg transition-all duration-200 hover:-translate-y-0.5 font-semibold text-sm ${
-                  subscriptionId 
+                  currentSubscriptionId
                     ? "bg-button text-white shadow-sm hover:bg-button-hover hover:shadow-md" 
                     : "bg-white text-primary border border-border hover:bg-secondary hover:border-primary/30"
                 }`}
               >
                 <Crown className="w-4 h-4 flex-shrink-0" />
                 <span className="hidden md:inline">
-                  {subscriptionId ? "Subscription" : "Upgrade"}
+                  {currentSubscriptionId ? "Subscription" : "Upgrade"}
                 </span>
               </button>
 

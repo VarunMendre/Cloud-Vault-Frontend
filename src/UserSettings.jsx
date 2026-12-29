@@ -105,10 +105,6 @@ export default function UserSettings() {
   const usagePercentage = Math.min((usedStorageInBytes / maxStorageLimit) * 100, 100);
 
   useEffect(() => {
-    refreshUser();
-  }, []);
-
-  useEffect(() => {
     async function fetchAdditionalUserData() {
       if (!user) return;
       try {
@@ -307,8 +303,22 @@ export default function UserSettings() {
 
   if (loading) {
     return (
-      <div className="settings-page flex min-h-screen flex-col items-center justify-center gap-4">
-        <Loader2 className="h-8 w-8 animate-spin text-[var(--cv-primary)]" aria-label="Loading settings" />
+      <div className="settings-page min-h-screen font-sans text-[var(--cv-text)]">
+        <DirectoryHeader
+          userName={user?.name || "Guest User"}
+          userEmail={user?.email || "guest@example.com"}
+          userPicture={user?.picture || ""}
+          userRole={user?.role || "User"}
+          subscriptionId={user?.subscriptionId}
+          subscriptionStatus={user?.subscriptionStatus || "active"}
+        />
+
+        <main className="mx-auto mt-16 flex min-h-[40vh] w-full max-w-6xl items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
+          <div className="flex flex-col items-center gap-3" role="status" aria-live="polite">
+            <Loader2 className="h-8 w-8 animate-spin text-[var(--cv-primary)] motion-reduce:animate-none" aria-hidden="true" />
+            <p className="text-sm font-medium text-[var(--cv-text-muted)]">Loading your settings...</p>
+          </div>
+        </main>
       </div>
     );
   }
