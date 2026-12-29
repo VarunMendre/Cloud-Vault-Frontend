@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="CloudVault's privacy policy explains the information we collect and how we use, store, share, and delete it, including data used for Google Drive imports."
+    />
+    <link rel="canonical" href="https://cloudvault.varunmendre.cloud/privacy-policy.html" />
+    <title>CloudVault Privacy Policy</title>
+    <style>
+      body {
+        margin: 0;
+        background: #f5f7fb;
+        color: #263246;
+        font-family: system-ui, sans-serif;
+        line-height: 1.7;
+      }
+
+      main {
+        box-sizing: border-box;
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 32px 24px 64px;
+      }
+
+      header,
+      article {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+      }
+
+      header {
+        margin-bottom: 24px;
+        padding: 16px 24px;
+      }
+
+      header a {
+        color: #175cd3;
+        font-weight: 700;
+        text-decoration: none;
+      }
+
+      article {
+        padding: 32px;
+      }
+
+      h1,
+      h2 {
+        color: #172033;
+        line-height: 1.3;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(2rem, 5vw, 2.6rem);
+      }
+
+      h2 {
+        margin-top: 32px;
+        font-size: 1.25rem;
+      }
+
+      a {
+        color: #175cd3;
+      }
+
+      .updated {
+        color: #667085;
+        font-size: 0.9rem;
+      }
+
+      @media (max-width: 600px) {
+        main {
+          padding: 16px 12px 32px;
+        }
+
+        article {
+          padding: 22px 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header><a href="https://cloudvault.varunmendre.cloud/">CloudVault</a></header>
+      <article>
+        <h1>CloudVault Privacy Policy</h1>
+        <p class="updated">Last updated: December 29, 2026</p>
+        <p>
+          CloudVault is a file storage and sharing service operated from
+          Maharashtra, India. This policy explains what information we collect,
+          how we use and protect it, which service providers process it, and
+          the choices available to you. It applies to
+          <a href="https://cloudvault.varunmendre.cloud/">our website</a> and
+          the CloudVault application.
+        </p>
+
+        <h2>Information we collect</h2>
+        <p>
+          We collect information you provide, including your name, email
+          address, account credentials, verification codes, support messages,
+          and information you enter when organizing or sharing files. Passwords
+          for email accounts are stored as bcrypt hashes, not as plain text.
+        </p>
+        <p>
+          If you choose Google sign-in, CloudVault receives and verifies an
+          identity token and uses your Google account name, email address, and
+          profile picture to create or access your CloudVault account. Google
+          sign-in does not grant Drive access. If you choose GitHub sign-in, we
+          use the authorization response to obtain your GitHub name, avatar,
+          and primary email when available.
+        </p>
+        <p>
+          We store file and folder names, file types and sizes, folder
+          relationships, ownership, sharing permissions, and subscription
+          status as needed to provide the service. Our application and hosting
+          providers may process IP address, request time, browser or device
+          details, and error or security events to operate, secure, and
+          troubleshoot CloudVault.
+        </p>
+
+        <h2>Google Drive import and Google API data</h2>
+        <p>
+          Drive import is optional. It starts only when you choose
+          <strong>Import from Drive</strong>, authorize the request, and select
+          a file in Google Picker. CloudVault requests the
+          <code>drive.file</code> permission, which is limited to files you
+          choose to open or share with this app. CloudVault does not
+          automatically sync or browse your entire Drive.
+        </p>
+        <p>
+          For each selected file, CloudVault uses a temporary Google access
+          token to retrieve that file's ID, name, MIME type, size, and content.
+          We use this information only to perform the import, enforce file and
+          storage limits, and create the corresponding file in your CloudVault
+          account. File content is copied to CloudVault storage and the
+          associated metadata is saved with your account. The access token is
+          used for the import request and is not intentionally stored in your
+          account database.
+        </p>
+        <p>
+          Importing does not modify or delete the original Google Drive file.
+          Google Docs, Sheets, and Slides may be exported to a compatible file
+          format as part of the import. If you later share the imported copy
+          using CloudVault, access to that copy is governed by the sharing
+          permissions you choose in CloudVault.
+        </p>
+        <p>
+          CloudVault does not sell Google user data, use it for advertising, or
+          use it to train general-purpose AI or machine-learning models. We use
+          Google API data only to provide the feature you requested and in
+          accordance with the Google API Services User Data Policy, including
+          its Limited Use requirements.
+        </p>
+
+        <h2>How we use information</h2>
+        <p>
+          We use information to create and secure accounts; authenticate users;
+          provide storage, upload, download, import, organization, and sharing
+          features; enforce storage and subscription limits; send requested
+          verification and service emails; provide support; prevent abuse; and
+          maintain and troubleshoot CloudVault.
+        </p>
+
+        <h2>Storage, security, and service providers</h2>
+        <p>
+          Files are stored in Amazon Web Services (AWS) S3 in the Asia Pacific
+          (Mumbai) region and delivered using controlled, time-limited URLs.
+          Account, file, and folder metadata is stored in the application
+          database. CloudVault uses HTTPS/TLS, password hashing, access
+          controls, and security monitoring. No method of transmission or
+          storage can be guaranteed completely secure.
+        </p>
+        <p>
+          Service providers process information as needed to operate
+          CloudVault: AWS for hosting, APIs, file storage, and delivery;
+          MongoDB and Redis for application data and sessions; Resend for
+          service emails; Razorpay for subscription payments; Google when you
+          use Google sign-in or Drive import; and GitHub when you use GitHub
+          sign-in. These providers are subject to their own privacy terms.
+        </p>
+
+        <h2>Sharing and disclosure</h2>
+        <p>
+          CloudVault does not make your files public by default. If you choose
+          to share a file or folder, we process the recipient, permission, and
+          link information needed to provide that feature. People you authorize
+          may access the item according to its configured permissions. We may
+          disclose information when required by law, to protect users or the
+          service, or to investigate abuse or security incidents. CloudVault
+          does not sell personal information.
+        </p>
+
+        <h2>Retention and deletion</h2>
+        <p>
+          We retain account information and stored content while needed to
+          provide the service. You can delete individual files in CloudVault.
+          Deleting an original in Google Drive or revoking Google access does
+          not delete a copy already imported into CloudVault; delete that copy
+          in CloudVault or contact us to request deletion. Some information may
+          be retained for legal obligations, payment or dispute records,
+          security, or service integrity. Copies in backups or operational logs
+          may remain for a limited period under provider retention processes.
+        </p>
+
+        <h2>Your choices and privacy requests</h2>
+        <p>
+          You choose whether to use Google sign-in, GitHub sign-in, or Drive
+          import. You can revoke Google or GitHub authorization through the
+          relevant provider's account settings. You may request access to,
+          correction of, or deletion of your personal information by contacting
+          <a href="mailto:varunmm0404@gmail.com">CloudVault support</a>. We may
+          need to verify your request and will respond as required by
+          applicable law.
+        </p>
+
+        <h2>Changes to this policy</h2>
+        <p>
+          We may update this policy as CloudVault's features, providers, or
+          legal obligations change. Material changes will be reflected on this
+          page, with the latest revision date shown above.
+        </p>
+        <p>
+          CloudVault is a file storage and sharing service, not an AI image
+          generation service. Use of CloudVault to create, upload, store, or
+          share non-consensual intimate imagery, including AI-generated
+          imagery, is prohibited.
+        </p>
+      </article>
+    </main>
+  </body>
+</html>

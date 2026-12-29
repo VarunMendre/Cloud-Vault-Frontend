@@ -347,7 +347,7 @@ const Register = () => {
                   Already have an account? <Link className="auth-inline-link" to="/login">Sign in</Link>
                 </p>
                 <p className="auth-legal-copy">
-                  By creating an account, you agree to our <Link className="auth-inline-link" to="/terms-of-service">Terms</Link> and <Link className="auth-inline-link" to="/privacy-policy">Privacy Policy</Link>.
+                  By creating an account, you agree to our <Link className="auth-inline-link" to="/terms-of-service">Terms</Link> and <a className="auth-inline-link" href="/privacy-policy.html">Privacy Policy</a>.
                 </p>
               </>
             )}

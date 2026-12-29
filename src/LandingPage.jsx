@@ -365,7 +365,7 @@ const LandingPage = () => {
           </a>
           <p>One place for your files and the people you share them with.</p>
           <nav aria-label="Legal and support">
-            <Link to="/privacy-policy">Privacy</Link>
+            <a href="/privacy-policy.html">Privacy</a>
             <Link to="/terms-of-service">Terms</Link>
             <Link to="/refund-policy">Refund policy</Link>
             <Link to="/contact-us">Contact</Link>

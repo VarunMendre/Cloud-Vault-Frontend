@@ -45,12 +45,12 @@ const Footer = () => {
             </h3>
             <ul className="space-y-6">
               <li>
-                <Link
-                  to="/privacy-policy"
+                <a
+                  href="/privacy-policy.html"
                   className="text-sm font-black text-muted hover:text-text-main transition-colors tracking-tight"
                 >
                   Privacy Policy
-                </Link>
+                </a>
               </li>
               <li>
                 <Link
