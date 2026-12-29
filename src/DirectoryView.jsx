@@ -27,7 +27,7 @@ import {
   Video,
   Archive,
   FileCode,
-  File,
+  File as FileIcon,
   Search,
   Grid,
   List,
@@ -339,7 +339,7 @@ function DirectoryView() {
     }
 
     if (!filename || typeof filename !== 'string') {
-      return <File className="w-5 h-5" style={{ color: "var(--cv-primary)" }} />;
+      return <FileIcon className="w-5 h-5" style={{ color: "var(--cv-primary)" }} />;
     }
 
     const ext = filename.split(".").pop().toLowerCase();
@@ -373,7 +373,7 @@ function DirectoryView() {
       case "json":
         return <FileCode className="w-5 h-5" style={{ color: '#10B981' }} />;
       default:
-        return <File className="w-5 h-5" style={{ color: '#A3C5D9' }} />;
+        return <FileIcon className="w-5 h-5" style={{ color: '#A3C5D9' }} />;
     }
   }
 
