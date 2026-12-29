@@ -4,10 +4,10 @@ import { GoogleLogin } from "@react-oauth/google";
 import DOMPurify from "dompurify";
 import { CheckCircle, Cloud, Loader2 } from "lucide-react";
 import { loginWithGoogle } from "./apis/loginWithGoogle";
-import { Alert, AlertDescription } from "./components/lightswind/alert";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "./components/lightswind/input-otp";
 import { PasswordStrengthIndicator } from "./components/lightswind/password-strength-indicator";
 import { LANDING_ORIGIN } from "./constants/urls";
+import { showToast } from "./utils/showToast";
 import "./AuthPages.css";
 
 const Register = () => {
@@ -19,14 +19,11 @@ const Register = () => {
     email: "",
     password: "",
   });
-  const [serverError, setServerError] = useState("");
-  const [notification, setNotification] = useState("");
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [isGithubLoading, setIsGithubLoading] = useState(false);
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [otpVerified, setOtpVerified] = useState(false);
-  const [otpError, setOtpError] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [countdown, setCountdown] = useState(0);
@@ -60,8 +57,6 @@ const Register = () => {
   const handleChange = (event) => {
     const { name, value } = event.target;
     if (name === "email") {
-      setServerError("");
-      setOtpError("");
       setOtpSent(false);
       setOtpVerified(false);
       setCountdown(0);
@@ -78,7 +73,7 @@ const Register = () => {
   const handleSendOtp = async () => {
     const { email, name, password } = formData;
     if (!email || !name || !password) {
-      setOtpError("Please fill in all fields first.");
+      showToast("Please fill in all fields first.", "error");
       return;
     }
 
@@ -94,24 +89,22 @@ const Register = () => {
       if (response.ok) {
         setOtpSent(true);
         setCountdown(60);
-        setOtpError("");
         setCurrentStep(2);
+        showToast("Verification code sent to your email.", "success");
       } else {
-        setOtpError(data.error || "Failed to send OTP.");
+        showToast(data.error || "Failed to send verification code.", "error");
       }
     } catch (error) {
       console.error(error);
-      setOtpError("Something went wrong sending OTP.");
+      showToast("Something went wrong sending the verification code.", "error");
     } finally {
       setIsSending(false);
     }
   };
 
   const handleFinalSubmit = async (isVerifiedOverride = false) => {
-    setServerError("");
-
     if (!otpVerified && !isVerifiedOverride) {
-      setOtpError("Please verify your email with OTP before registering.");
+      showToast("Please verify your email with OTP before registering.", "error");
       return;
     }
 
@@ -131,17 +124,17 @@ const Register = () => {
       const data = await response.json();
 
       if (data.error || !response.ok) {
-        setServerError(typeof data.error === "string" ? data.error : "Registration failed. Please try again.");
+        showToast(typeof data.error === "string" ? data.error : "Registration failed. Please try again.", "error");
         setCurrentStep(1);
         setOtpSent(false);
         setOtpVerified(false);
       } else {
-        setNotification("Registration successful! Redirecting to login...");
+        showToast("Registration successful! Redirecting to login...", "success");
         window.setTimeout(() => navigate("/login"), 2000);
       }
     } catch (error) {
       console.error(error);
-      setServerError("Something went wrong. Please try again.");
+      showToast("Something went wrong. Please try again.", "error");
       setCurrentStep(1);
     }
   };
@@ -149,7 +142,7 @@ const Register = () => {
   const handleVerifyOtp = async () => {
     const { email } = formData;
     if (!otp) {
-      setOtpError("Please enter OTP.");
+      showToast("Please enter the verification code.", "error");
       return;
     }
 
@@ -165,15 +158,14 @@ const Register = () => {
 
       if (response.ok) {
         setOtpVerified(true);
-        setOtpError("");
-        setNotification("Email verified successfully!");
+        showToast("Email verified successfully.", "success");
         window.setTimeout(() => handleFinalSubmit(true), 1500);
       } else {
-        setOtpError(data.error || "Invalid or expired OTP.");
+        showToast(data.error || "Invalid or expired verification code.", "error");
       }
     } catch (error) {
       console.error(error);
-      setOtpError("Something went wrong verifying OTP.");
+      showToast("Something went wrong verifying the code.", "error");
     } finally {
       setIsVerifying(false);
     }
@@ -184,21 +176,6 @@ const Register = () => {
   return (
     <div className="auth-page">
       <a className="auth-skip-link" href="#register-form">Skip to create account</a>
-
-      {notification && (
-        <div className="auth-toast-position">
-          <Alert
-            variant="success"
-            withIcon
-            duration={4000}
-            dismissible
-            onDismiss={() => setNotification("")}
-            className="auth-alert auth-alert-success"
-          >
-            <AlertDescription>{notification}</AlertDescription>
-          </Alert>
-        </div>
-      )}
 
       <div className="auth-layout">
         <aside className="auth-aside">
@@ -261,15 +238,8 @@ const Register = () => {
                       onChange={handleChange}
                       placeholder="you@example.com"
                       autoComplete="email"
-                      aria-invalid={Boolean(serverError)}
-                      aria-describedby={serverError ? "register-error" : undefined}
                       required
                     />
-                    {serverError && (
-                      <Alert id="register-error" variant="destructive" withIcon className="auth-alert auth-alert-error">
-                        <AlertDescription>{serverError}</AlertDescription>
-                      </Alert>
-                    )}
                   </div>
 
                   <div className="auth-password-field">
@@ -285,8 +255,6 @@ const Register = () => {
                       inputProps={{ autoComplete: "new-password", required: true }}
                     />
                   </div>
-
-                  {otpError && <p className="auth-error-message" role="alert">{otpError}</p>}
 
                   <button className="auth-primary-button" type="submit" disabled={isSending}>
                     {isSending ? <><Loader2 size={18} className="animate-spin" aria-hidden="true" />Sending code…</> : "Continue with email"}
@@ -310,14 +278,18 @@ const Register = () => {
                               const data = await loginWithGoogle(credentialResponse.credential);
                               if (data && data.error) {
                                 console.error("Google login error:", data.error);
-                                setServerError(typeof data.error === "string" ? data.error : "Google login failed");
+                                showToast(typeof data.error === "string" ? data.error : "Google login failed.", "error");
                                 setIsGoogleLoading(false);
                                 return;
                               }
                               if (data && data.success) navigate("/");
+                              else {
+                                showToast("Google sign-in failed. Please try again.", "error");
+                                setIsGoogleLoading(false);
+                              }
                             } catch (error) {
                               console.error("Google login error:", error);
-                              setServerError("Google login failed");
+                              showToast("Google login failed. Please try again.", "error");
                               setIsGoogleLoading(false);
                             }
                           }}
@@ -326,7 +298,10 @@ const Register = () => {
                           text="continue_with"
                           size="large"
                           width={googleBtnWidth}
-                          onError={() => setIsGoogleLoading(false)}
+                          onError={() => {
+                            setIsGoogleLoading(false);
+                            showToast("Google sign-in was cancelled or failed.", "error");
+                          }}
                         />
                       </div>
                     )}
@@ -377,8 +352,6 @@ const Register = () => {
                   </InputOTP>
                 </div>
 
-                {otpError && <p className="auth-error-message" role="alert">{otpError}</p>}
-
                 <button className="auth-primary-button" type="button" onClick={handleVerifyOtp} disabled={isVerifying || otpVerified}>
                   {isVerifying ? <><Loader2 size={18} className="animate-spin" aria-hidden="true" />Verifying…</> : otpVerified ? <><CheckCircle size={18} aria-hidden="true" />Verified</> : "Verify code"}
                 </button>
@@ -399,7 +372,6 @@ const Register = () => {
                   onClick={() => {
                     setCurrentStep(1);
                     setOtp("");
-                    setOtpError("");
                     setOtpVerified(false);
                   }}
                 >

@@ -4,9 +4,9 @@ import { GoogleLogin } from "@react-oauth/google";
 import DOMPurify from "dompurify";
 import { Cloud, Folder, Loader2, LockKeyhole, Share2 } from "lucide-react";
 import { loginWithGoogle } from "./apis/loginWithGoogle";
-import { Alert, AlertDescription } from "./components/lightswind/alert";
 import { useAuth } from "./context/AuthContext";
 import { LANDING_ORIGIN } from "./constants/urls";
+import { showToast } from "./utils/showToast";
 import "./AuthPages.css";
 
 const Login = () => {
@@ -17,8 +17,6 @@ const Login = () => {
     email: "",
     password: "",
   });
-  const [serverError, setServerError] = useState("");
-  const [notification, setNotification] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [isGithubLoading, setIsGithubLoading] = useState(false);
@@ -43,7 +41,7 @@ const Login = () => {
 
   useEffect(() => {
     if (!evictionReason) return;
-    setNotification("Logged out due to login on another device");
+    showToast("Logged out due to login on another device.", "warning");
     const timer = window.setTimeout(() => clearEviction(), 100);
     return () => window.clearTimeout(timer);
   }, [evictionReason, clearEviction]);
@@ -58,7 +56,6 @@ const Login = () => {
 
   const handleChange = (event) => {
     const { name, value } = event.target;
-    if (serverError) setServerError("");
     setFormData((previous) => ({ ...previous, [name]: value }));
   };
 
@@ -80,10 +77,10 @@ const Login = () => {
       });
 
       if (response.status === 403) {
-        setNotification(
-          "This account has been deleted. Please contact support for assistance."
+        showToast(
+          "This account has been deleted. Please contact support for assistance.",
+          "error"
         );
-        window.setTimeout(() => setNotification(""), 5000);
         setIsLoading(false);
         return;
       }
@@ -97,10 +94,11 @@ const Login = () => {
       }
 
       if (!response.ok || data.error) {
-        setServerError(
+        showToast(
           response.status === 429
             ? data.error || "Too many login attempts. Please try again later."
-            : data.error || "Unable to sign in. Please try again."
+            : data.error || "Unable to sign in. Please try again.",
+          "error"
         );
         setIsLoading(false);
       } else {
@@ -109,32 +107,16 @@ const Login = () => {
       }
     } catch (error) {
       console.error("Error:", error);
-      setServerError("Something went wrong. Please try again.");
+      showToast("Something went wrong. Please try again.", "error");
       setIsLoading(false);
     }
   };
 
-  const hasError = Boolean(serverError);
   const isProviderDisabled = isGoogleLoading || isGithubLoading || isLoading;
 
   return (
     <div className="auth-page">
       <a className="auth-skip-link" href="#auth-form">Skip to sign in</a>
-
-      {notification && (
-        <div className="auth-toast-position">
-          <Alert
-            variant="destructive"
-            withIcon
-            duration={4000}
-            dismissible
-            onDismiss={() => setNotification("")}
-            className="auth-alert auth-alert-error"
-          >
-            <AlertDescription>{notification}</AlertDescription>
-          </Alert>
-        </div>
-      )}
 
       <div className="auth-layout">
         <aside className="auth-aside">
@@ -175,8 +157,6 @@ const Login = () => {
                   onChange={handleChange}
                   placeholder="you@example.com"
                   autoComplete="username"
-                  aria-invalid={hasError}
-                  aria-describedby={hasError ? "login-error" : undefined}
                   required
                 />
               </div>
@@ -192,20 +172,8 @@ const Login = () => {
                   onChange={handleChange}
                   placeholder="Enter your password"
                   autoComplete="current-password"
-                  aria-invalid={hasError}
-                  aria-describedby={hasError ? "login-error" : undefined}
                   required
                 />
-                {serverError && (
-                  <Alert
-                    id="login-error"
-                    variant="destructive"
-                    withIcon
-                    className="auth-alert auth-alert-error"
-                  >
-                    <AlertDescription>{serverError}</AlertDescription>
-                  </Alert>
-                )}
               </div>
 
               <button className="auth-primary-button" type="submit" disabled={isLoading}>
@@ -229,7 +197,7 @@ const Login = () => {
                         try {
                           const data = await loginWithGoogle(credentialResponse.credential);
                           if (data.error) {
-                            setServerError(data.error);
+                            showToast(data.error, "error");
                             setIsGoogleLoading(false);
                             return;
                           }
@@ -237,7 +205,7 @@ const Login = () => {
                           navigate("/");
                         } catch (error) {
                           console.error("Google login error:", error);
-                          setServerError("Google login failed");
+                          showToast("Google login failed. Please try again.", "error");
                           setIsGoogleLoading(false);
                         }
                       }}
@@ -246,7 +214,10 @@ const Login = () => {
                       text="continue_with"
                       size="large"
                       width={googleBtnWidth}
-                      onError={() => setIsGoogleLoading(false)}
+                      onError={() => {
+                        setIsGoogleLoading(false);
+                        showToast("Google sign-in was cancelled or failed.", "error");
+                      }}
                     />
                   </div>
                 )}

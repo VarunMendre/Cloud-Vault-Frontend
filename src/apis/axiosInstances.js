@@ -1,4 +1,5 @@
 import axios from "axios";
+import { showToast } from "../utils/showToast";
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
@@ -16,11 +17,7 @@ axiosWithCreds.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response && error.response.status === 429) {
-      window.dispatchEvent(
-        new CustomEvent("global-toast", {
-          detail: { message: "Too many requests. Please slow down and try again.", type: "error" },
-        })
-      );
+      showToast("Too many requests. Please slow down and try again.", "error");
     }
     return Promise.reject(error);
   }
