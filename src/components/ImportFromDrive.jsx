@@ -17,6 +17,8 @@ export default function ImportFromDrive({ onFilesSelected, className, disabled }
   useEffect(() => {
     let gapiScript;
     let gisPoll;
+    let gisTimeout;
+    let gisScript;
 
     const loadGapi = () => {
       if (window.gapi) {
@@ -50,14 +52,29 @@ export default function ImportFromDrive({ onFilesSelected, className, disabled }
         return;
       }
 
+      if (!document.getElementById("google-identity-services-script")) {
+        gisScript = document.createElement("script");
+        gisScript.id = "google-identity-services-script";
+        gisScript.src = "https://accounts.google.com/gsi/client";
+        gisScript.async = true;
+        gisScript.defer = true;
+        gisScript.onerror = () => {
+          if (gisPoll) window.clearInterval(gisPoll);
+          if (gisTimeout) window.clearTimeout(gisTimeout);
+          setError("Failed to load Google Authentication library.");
+        };
+        document.body.appendChild(gisScript);
+      }
+
       gisPoll = window.setInterval(() => {
         if (window.google?.accounts?.oauth2) {
           window.clearInterval(gisPoll);
+          window.clearTimeout(gisTimeout);
           setGisLoaded(true);
         }
       }, 100);
 
-      window.setTimeout(() => {
+      gisTimeout = window.setTimeout(() => {
         if (!window.google?.accounts?.oauth2) {
           window.clearInterval(gisPoll);
           setError("Failed to load Google Authentication library.");
@@ -65,19 +82,15 @@ export default function ImportFromDrive({ onFilesSelected, className, disabled }
       }, 10000);
     };
 
-    const loadGisImmediatelyIfReady = () => {
-      if (window.google?.accounts?.oauth2) {
-        setGisLoaded(true);
-      }
-    };
-
     loadGapi();
-    loadGisImmediatelyIfReady();
     loadGis();
 
     return () => {
       if (gisPoll) {
         window.clearInterval(gisPoll);
+      }
+      if (gisTimeout) {
+        window.clearTimeout(gisTimeout);
       }
     };
   }, []);
