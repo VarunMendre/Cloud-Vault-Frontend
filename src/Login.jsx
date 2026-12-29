@@ -88,9 +88,20 @@ const Login = () => {
         return;
       }
 
-      const data = await response.json();
-      if (data.error) {
-        setServerError(data.error);
+      const responseText = await response.text();
+      let data = {};
+      try {
+        data = responseText ? JSON.parse(responseText) : {};
+      } catch {
+        data = { error: responseText };
+      }
+
+      if (!response.ok || data.error) {
+        setServerError(
+          response.status === 429
+            ? data.error || "Too many login attempts. Please try again later."
+            : data.error || "Unable to sign in. Please try again."
+        );
         setIsLoading(false);
       } else {
         await refreshUser();
