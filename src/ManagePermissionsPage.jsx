@@ -5,11 +5,9 @@ import {
   Link,
   Copy,
   Trash2,
-  Eye,
   Globe,
   UserCheck,
   Users,
-  Pencil,
   AlertTriangle,
   FileText,
   ShieldCheck,
@@ -42,7 +40,6 @@ function ManagePermissionsPage() {
   const [owner, setOwner] = useState(null);
   const [sharedUsers, setSharedUsers] = useState([]);
   const [shareLink, setShareLink] = useState(null);
-  const [linkRole, setLinkRole] = useState("viewer");
   const [linkEnabled, setLinkEnabled] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
 
@@ -65,7 +62,6 @@ function ManagePermissionsPage() {
         setSharedUsers(data.sharedWith);
         setShareLink(data.shareLink);
         if (data.shareLink && data.shareLink.enabled) {
-          setLinkRole(data.shareLink.role);
           setLinkEnabled(true);
         } else {
           setLinkEnabled(false);
@@ -98,7 +94,6 @@ function ManagePermissionsPage() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
-          body: JSON.stringify({ role: linkRole }),
         }
       );
       const data = await response.json();
@@ -112,29 +107,6 @@ function ManagePermissionsPage() {
       }
     } catch (err) {
       showToast("Error generating share link", "error");
-    }
-  };
-
-  const handleUpdateLinkRole = async (newRole) => {
-    try {
-      const response = await fetch(
-        `${BASE_URL}/share/${resourceType}/${resourceId}/share-link`,
-        {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({ role: newRole }),
-        }
-      );
-      if (response.ok) {
-        setLinkRole(newRole);
-        showToast("Link permission updated!", "success");
-      } else {
-        const data = await response.json();
-        showToast(data.error || "Failed to update link", "error");
-      }
-    } catch (err) {
-      showToast("Error updating share link", "error");
     }
   };
 
@@ -312,7 +284,7 @@ function ManagePermissionsPage() {
                           </div>
                           <div>
                             <h4 className="text-sm font-bold text-gray-900">Share Link</h4>
-                            <p className="text-xs font-medium text-gray-400">{linkEnabled ? "Anyone with the link can access" : "Link sharing disabled"}</p>
+                            <p className="text-xs font-medium text-gray-400">{linkEnabled ? "Anyone with the link can view and download" : "Link sharing disabled"}</p>
                           </div>
                         </div>
                         <button
@@ -321,6 +293,9 @@ function ManagePermissionsPage() {
                             "relative inline-flex h-6 w-11 items-center rounded-full transition-all ring-offset-2 focus:ring-2",
                             linkEnabled ? "bg-[#66B2D6]" : "bg-gray-200"
                           )}
+                          role="switch"
+                          aria-checked={linkEnabled}
+                          aria-label={linkEnabled ? "Disable share link" : "Enable share link"}
                         >
                           <span className={classNames(
                             "inline-block h-4 w-4 transform rounded-full bg-white transition-transform shadow-md",
@@ -331,32 +306,6 @@ function ManagePermissionsPage() {
 
                       {linkEnabled && shareLink && (
                         <div className="space-y-8 pt-4 border-t border-gray-100 animate-slideDown">
-                          <div className="space-y-4">
-                            <label className="text-[11px] font-black text-gray-400 uppercase tracking-widest">Role</label>
-                            <div className="grid grid-cols-2 gap-3">
-                              <button
-                                onClick={() => handleUpdateLinkRole("viewer")}
-                                className={classNames(
-                                  "flex items-center justify-center gap-3 p-4 rounded-2xl border-2 transition-all font-bold text-sm",
-                                  linkRole === "viewer" ? "bg-white border-[#66B2D6] text-[#66B2D6] shadow-md shadow-[#66B2D6]/10" : "bg-gray-50 border-transparent text-gray-400 hover:border-gray-200"
-                                )}
-                              >
-                                <Eye className="w-4 h-4" />
-                                Viewer
-                              </button>
-                              <button
-                                onClick={() => handleUpdateLinkRole("editor")}
-                                className={classNames(
-                                  "flex items-center justify-center gap-3 p-4 rounded-2xl border-2 transition-all font-bold text-sm",
-                                  linkRole === "editor" ? "bg-white border-[#66B2D6] text-[#66B2D6] shadow-md shadow-[#66B2D6]/10" : "bg-gray-50 border-transparent text-gray-400 hover:border-gray-200"
-                                )}
-                              >
-                                <Pencil className="w-4 h-4" />
-                                Editor
-                              </button>
-                            </div>
-                          </div>
-
                           <div className="space-y-4">
                             <label className="text-[11px] font-black text-gray-400 uppercase tracking-widest">Gateway URL</label>
                             <div className="flex items-center gap-2 p-2 bg-gray-50 rounded-2xl border border-gray-100 ring-1 ring-gray-200/50">

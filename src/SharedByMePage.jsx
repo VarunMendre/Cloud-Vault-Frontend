@@ -149,7 +149,6 @@ function SharedByMePage() {
                     <th className="px-6 py-3 text-[12px] font-bold text-[#718096] uppercase tracking-wider">Shared Item</th>
                     <th className="px-6 py-3 text-[12px] font-bold text-[#718096] uppercase tracking-wider">Recipients</th>
                     <th className="px-6 py-3 text-[12px] font-bold text-[#718096] uppercase tracking-wider">Shared On</th>
-                    <th className="px-6 py-3 text-[12px] font-bold text-[#718096] uppercase tracking-wider">Access</th>
                     <th className="px-6 py-3 text-[12px] font-bold text-[#718096] uppercase tracking-wider text-right">Manage</th>
                   </tr>
                 </thead>
@@ -188,17 +187,6 @@ function SharedByMePage() {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span className="text-[14px] text-[#718096]">{formatDate(file.sharedAt)}</span>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span
-                          className={`inline-flex items-center px-2.5 py-1 rounded-[6px] text-[12px] font-bold ${
-                            file.permission === "editor"
-                              ? "bg-[#F0FDF4] text-[#22C55E]"
-                              : "bg-[#F0F2F5] text-[#4A5568]"
-                          }`}
-                        >
-                          {file.permission.charAt(0).toUpperCase() + file.permission.slice(1)}
-                        </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right">
                         <button 

@@ -1,23 +1,15 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { 
-  File, 
-  Image as ImageIcon, 
   Download, 
   AlertTriangle, 
-  Pencil, 
   Eye,
   ShieldCheck,
   Lock,
-  ArrowRight,
   User,
-  Info,
-  X,
-  ChevronRight,
   FileText,
   Clock
 } from "lucide-react";
-import RenameModal from "./components/RenameModal";
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
@@ -25,20 +17,8 @@ function SharedLinkPage() {
   const { token } = useParams();
   const [fileData, setFileData] = useState(null);
   const [loading, setLoading] = useState(true);
-  
-  // Custom Toast State
-  const [toast, setToast] = useState({ show: false, message: "", type: "info" });
-  const showToast = (message, type = "info") => {
-    setToast({ show: true, message, type });
-    setTimeout(() => setToast({ show: false, message: "", type: "info" }), 4000);
-  };
 
   const [error, setError] = useState("");
-  const [showRenameModal, setShowRenameModal] = useState(false);
-  const [renameValue, setRenameValue] = useState("");
-  const [extensionError, setExtensionError] = useState("");
-  const [originalExtension, setOriginalExtension] = useState("");
-  const [isRenaming, setIsRenaming] = useState(false);
 
   useEffect(() => {
     const fetchSharedFile = async () => {
@@ -62,71 +42,6 @@ function SharedLinkPage() {
       fetchSharedFile();
     }
   }, [token]);
-
-  const openRenameModal = () => {
-      setRenameValue(fileData.name);
-      const dotIndex = fileData.name.lastIndexOf(".");
-      if (dotIndex > 0) {
-        setOriginalExtension(fileData.name.substring(dotIndex));
-      } else {
-        setOriginalExtension("");
-      }
-      setExtensionError("");
-      setShowRenameModal(true);
-  };
-
-  const validateExtension = (newName) => {
-    if (!originalExtension) return true;
-    const newDotIndex = newName.lastIndexOf(".");
-    if (newDotIndex === -1) {
-      setExtensionError(`File extension "${originalExtension}" is required`);
-      return false;
-    }
-    const newExtension = newName.substring(newDotIndex);
-    if (newExtension !== originalExtension) {
-      setExtensionError(`Extension must remain "${originalExtension}"`);
-      return false;
-    }
-    setExtensionError("");
-    return true;
-  };
-
-  const handleRenameChange = (newValue) => {
-    setRenameValue(newValue);
-    validateExtension(newValue);
-  };
-
-  const handleRenameSubmit = async (e) => {
-    e.preventDefault();
-    if (!validateExtension(renameValue)) return;
-    
-    setIsRenaming(true);
-    try {
-        const response = await fetch(`${BASE_URL}/file/${fileData._id}`, {
-            method: "PATCH",
-            headers: {
-                "Content-Type": "application/json",
-                "X-Share-Token": token,
-            },
-            body: JSON.stringify({ newFilename: renameValue }),
-            credentials: "include", 
-        });
-        
-        if (!response.ok) {
-            const data = await response.json();
-            throw new Error(data.error || "Failed to rename file");
-        }
-
-        setFileData(prev => ({ ...prev, name: renameValue }));
-        setShowRenameModal(false);
-        showToast("Infrastructure node updated!", "success");
-
-    } catch (err) {
-        showToast(err.message, "error");
-    } finally {
-        setIsRenaming(false);
-    }
-  };
 
   const isImage = fileData?.fileType?.startsWith("image/") || fileData?.mimeType?.startsWith("image/");
   const isVideo = fileData?.fileType?.startsWith("video/") || fileData?.mimeType?.startsWith("video/");
@@ -175,7 +90,7 @@ function SharedLinkPage() {
             </div>
             <div className="flex items-center gap-2 px-4 py-2 bg-white rounded-xl border border-gray-200 shadow-sm">
                 <p className="text-[11px] font-bold text-gray-400 uppercase tracking-tight">Node Type:</p>
-                <p className="text-[11px] font-black text-gray-900 uppercase tracking-wider">{fileData?.role === 'editor' ? 'Bidirectional' : 'Egress Only'}</p>
+                <p className="text-[11px] font-black text-gray-900 uppercase tracking-wider">View only</p>
             </div>
         </div>
 
@@ -185,17 +100,10 @@ function SharedLinkPage() {
               <div className="flex flex-col sm:flex-row justify-between items-start gap-8 mb-10">
                   <div className="space-y-4 max-w-2xl">
                     <div className="flex items-center gap-3">
-                        {fileData?.role === 'editor' ? (
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[10px] font-black bg-green-50 text-green-600 uppercase tracking-widest border border-green-100">
-                                <Pencil className="w-3 h-3" />
-                                Editor Ingress
-                            </span>
-                        ) : (
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[10px] font-black bg-gray-50 text-gray-600 uppercase tracking-widest border border-gray-200">
-                                <Eye className="w-3 h-3" />
-                                Secure Viewer
-                            </span>
-                        )}
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[10px] font-black bg-gray-50 text-gray-600 uppercase tracking-widest border border-gray-200">
+                            <Eye className="w-3 h-3" />
+                            Secure Viewer
+                        </span>
                         <span className="text-[10px] font-black text-gray-300 uppercase tracking-widest">SIZE: {fileData?.size ? (fileData.size / 1024 / 1024).toFixed(2) + ' MB' : 'UNK'}</span>
                     </div>
                     <h1 className="text-3xl font-bold text-gray-900 tracking-tight break-all leading-tight">
@@ -221,15 +129,6 @@ function SharedLinkPage() {
                               <Download className="w-4 h-4" />
                               Download
                           </a>
-                      )}
-                      {fileData?.role === 'editor' && (
-                        <button
-                          onClick={openRenameModal}
-                          className="flex items-center justify-center gap-2 px-8 py-3.5 bg-white text-gray-700 border border-gray-200 rounded-2xl hover:bg-gray-50 hover:border-[#66B2D6]/30 transition-all font-bold shadow-sm text-sm"
-                        >
-                          <Pencil className="w-4 h-4" />
-                          Modify Node
-                        </button>
                       )}
                   </div>
               </div>
@@ -291,48 +190,8 @@ function SharedLinkPage() {
         </div>
       </div>
 
-      {showRenameModal && (
-        <RenameModal
-            renameType="file"
-            renameValue={renameValue}
-            setRenameValue={handleRenameChange}
-            onClose={() => setShowRenameModal(false)}
-            onRenameSubmit={handleRenameSubmit}
-            extensionError={extensionError}
-            isProcessing={isRenaming}
-        />
-      )}
-
-      {/* Modern Toast Notification */}
-      {toast.show && (
-        <div className="fixed bottom-8 right-8 z-[100] max-w-sm w-full animate-slideInRight">
-          <div className="bg-[#1A1C1E] rounded-2xl shadow-2xl p-4 flex items-start gap-4 border border-white/5 backdrop-blur-md">
-            <div className={classNames(
-              "w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border",
-              toast.type === 'error' ? 'bg-red-500/10 text-red-500 border-red-500/20' :
-              toast.type === 'success' ? 'bg-green-500/10 text-green-500 border-green-500/20' :
-              'bg-[#66B2D6]/10 text-[#66B2D6] border-[#66B2D6]/20'
-            )}>
-              {toast.type === 'error' ? <AlertTriangle className="w-5 h-5" /> : 
-               toast.type === 'success' ? <ShieldCheck className="w-5 h-5" /> :
-               <Info className="w-5 h-5" />}
-            </div>
-            <div className="flex-1 pt-1 text-left">
-              <p className="text-sm font-bold text-white leading-tight">System Notification</p>
-              <p className="text-[11px] font-medium text-gray-400 mt-1">{toast.message}</p>
-            </div>
-            <button onClick={() => setToast({ ...toast, show: false })} className="text-gray-500 hover:text-white transition-colors p-1">
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
-}
-
-function classNames(...classes) {
-  return classes.filter(Boolean).join(" ");
 }
 
 export default SharedLinkPage;

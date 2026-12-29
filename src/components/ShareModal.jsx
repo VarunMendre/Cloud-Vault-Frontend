@@ -4,11 +4,9 @@ import {
   Link,
   Copy,
   Trash2,
-  Eye,
   Globe,
   Mail,
   Users,
-  Pencil,
   UserCheck,
   CheckCircle2,
   AlertCircle,
@@ -28,7 +26,6 @@ function ShareModal({ resourceType, resourceId, resourceName, onClose }) {
   const [role, setRole] = useState("viewer");
   const [sharedUsers, setSharedUsers] = useState([]);
   const [shareLink, setShareLink] = useState(null);
-  const [linkRole, setLinkRole] = useState("viewer");
   const [linkEnabled, setLinkEnabled] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -101,7 +98,6 @@ function ShareModal({ resourceType, resourceId, resourceName, onClose }) {
         setSharedUsers(data.sharedWith);
         setShareLink(data.shareLink);
         if (data.shareLink && data.shareLink.enabled) {
-          setLinkRole(data.shareLink.role);
           setLinkEnabled(true);
         } else {
              setLinkEnabled(false);
@@ -240,7 +236,6 @@ function ShareModal({ resourceType, resourceId, resourceName, onClose }) {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
-          body: JSON.stringify({ role: linkRole }),
         }
       );
 
@@ -254,7 +249,6 @@ function ShareModal({ resourceType, resourceId, resourceName, onClose }) {
           throw new Error("The link was created, but its URL could not be loaded. Please try again.");
         }
         setShareLink(generatedLink);
-        setLinkRole(generatedLink.role || linkRole);
         setLinkEnabled(true);
         setError("");
         setSuccess("Share link generated!");
@@ -265,33 +259,6 @@ function ShareModal({ resourceType, resourceId, resourceName, onClose }) {
     } catch (err) {
       console.error("Error generating link:", err);
       setError(err.message || "Error generating share link");
-    }
-  };
-
-  const handleUpdateLinkRole = async (newRole) => {
-    try {
-      const response = await fetch(
-        `${BASE_URL}/share/${resourceType}/${resourceId}/share-link`,
-        {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({ role: newRole }),
-        }
-      );
-
-      if (response.ok) {
-        setLinkRole(newRole);
-        setShareLink({ ...shareLink, role: newRole });
-        setSuccess("Link permission updated!");
-        setTimeout(() => setSuccess(""), 3000);
-      } else {
-        const data = await response.json();
-        setError(data.error || "Failed to update link");
-      }
-    } catch (err) {
-      console.error("Error updating link:", err);
-      setError("Error updating share link");
     }
   };
 
@@ -498,7 +465,7 @@ function ShareModal({ resourceType, resourceId, resourceName, onClose }) {
                       </div>
                     <div>
                       <h4 className="text-sm font-semibold">Share with link</h4>
-                      <p className="text-xs">Anyone with the link can access</p>
+                      <p className="text-xs">Anyone with the link can view and download</p>
                     </div>
                   </div>
                   <button
@@ -507,7 +474,7 @@ function ShareModal({ resourceType, resourceId, resourceName, onClose }) {
                     className={`cv-share-toggle${linkEnabled ? " is-enabled" : ""}`}
                     role="switch"
                     aria-checked={linkEnabled}
-                    aria-label="Enable share link"
+                    aria-label={linkEnabled ? "Disable share link" : "Enable share link"}
                   >
                     <span />
                   </button>
@@ -515,31 +482,6 @@ function ShareModal({ resourceType, resourceId, resourceName, onClose }) {
 
                   {linkEnabled && shareLink && (
                     <>
-                      {/* Permission Level */}
-                      <div>
-                        <label className="cv-share-label">
-                          Permission level
-                        </label>
-                        <div className="cv-share-role-options">
-                          <button
-                            type="button"
-                            onClick={() => handleUpdateLinkRole("viewer")}
-                            className={`cv-share-role${linkRole === "viewer" ? " is-selected" : ""}`}
-                          >
-                            <Eye className="w-4 h-4" />
-                            <span className="font-medium">Viewer</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleUpdateLinkRole("editor")}
-                            className={`cv-share-role${linkRole === "editor" ? " is-selected" : ""}`}
-                          >
-                            <Pencil className="w-4 h-4" />
-                            <span className="font-medium">Editor</span>
-                          </button>
-                        </div>
-                      </div>
-
                       {/* Share Link */}
                       <div>
                         <label className="cv-share-label">

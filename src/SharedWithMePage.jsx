@@ -150,7 +150,7 @@ function SharedWithMePage() {
               </div>
               <h3 className="text-[18px] font-bold text-[#1A202C] mb-2">Nothing shared yet</h3>
               <p className="text-[14px] text-[#718096] max-w-sm mx-auto">
-                Items shared directly with you will appear here along with your permissions.
+                Items shared directly with you will appear here.
               </p>
             </div>
           ) : (
@@ -162,7 +162,6 @@ function SharedWithMePage() {
                     <th className="px-6 py-3 text-[12px] font-bold text-[#718096] uppercase tracking-wider">Shared By</th>
                     <th className="px-6 py-3 text-[12px] font-bold text-[#718096] uppercase tracking-wider">Date Shared</th>
                     <th className="px-6 py-3 text-[12px] font-bold text-[#718096] uppercase tracking-wider">Size</th>
-                    <th className="px-6 py-3 text-[12px] font-bold text-[#718096] uppercase tracking-wider">Role</th>
                     <th className="px-6 py-3 text-[12px] font-bold text-[#718096] uppercase tracking-wider text-right">Actions</th>
                   </tr>
                 </thead>
@@ -192,17 +191,6 @@ function SharedWithMePage() {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span className="text-[14px] font-medium text-[#1A202C]">{formatFileSize(file.size)}</span>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span
-                          className={`inline-flex items-center px-2.5 py-1 rounded-[6px] text-[12px] font-bold ${
-                            file.permission === "editor"
-                              ? "bg-[#F0FDF4] text-[#22C55E]"
-                              : "bg-[#F0F2F5] text-[#4A5568]"
-                          }`}
-                        >
-                          {file.permission.charAt(0).toUpperCase() + file.permission.slice(1)}
-                        </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right">
                         <div className="flex justify-end gap-2">
