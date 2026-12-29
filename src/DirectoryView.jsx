@@ -435,18 +435,18 @@ function DirectoryView() {
    */
   async function handleDriveFileImport(file, token) {
     const tempId = `import-${Date.now()}-${Math.random()}`;
+    let initiatedFileId;
+    let uploadCompleted = false;
     const importItem = {
       id: tempId,
       name: file.name,
-      size: file.size || 0,
+      size: Number(file.sizeBytes || file.size) || 0,
       isUploading: true,
       isImport: true, // Mark as import for potential logical differences
       createdAt: new Date().toISOString(),
     };
 
     try {
-      console.log("Importing file from Drive:", file);
-      
       // Add to upload UI
       setAllUploads((prev) => [importItem, ...prev]);
       setProgressMap((prev) => ({ ...prev, [tempId]: 0 }));
@@ -458,32 +458,105 @@ function DirectoryView() {
       });
       setIsUploading(true);
 
-      const response = await fetch(`${BASE_URL}/import/google-drive`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({
-          fileId: file.id,
-          accessToken: token,
-          parentDirId: dirId,
-        }),
-      });
+      const metadataUrl = new URL(
+        `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}`
+      );
+      metadataUrl.searchParams.set("fields", "id,name,mimeType,size");
+      metadataUrl.searchParams.set("supportsAllDrives", "true");
 
-      if (response.status === 401) {
-        navigate("/login");
-        throw new Error("Your session expired. Sign in again to import this file.");
+      const metadataResponse = await fetch(metadataUrl, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!metadataResponse.ok) {
+        const errorData = await metadataResponse.json().catch(() => null);
+        throw new Error(
+          errorData?.error?.message ||
+            `Google Drive could not read this file (HTTP ${metadataResponse.status}).`
+        );
       }
 
-      await handleFetchErrors(response);
-      const data = await response.json();
-      console.log("Import success:", data);
-      
-      // Complete progress
+      const metadata = await metadataResponse.json();
+      let downloadUrl = new URL(
+        `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}`
+      );
+      let importedName = metadata.name || file.name;
+      let contentType = metadata.mimeType || file.mimeType || "application/octet-stream";
+
+      if (contentType.startsWith("application/vnd.google-apps.")) {
+        const exports = {
+          "application/vnd.google-apps.document": {
+            mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            extension: ".docx",
+          },
+          "application/vnd.google-apps.spreadsheet": {
+            mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            extension: ".xlsx",
+          },
+          "application/vnd.google-apps.presentation": {
+            mimeType: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+            extension: ".pptx",
+          },
+        };
+        const exportFormat = exports[contentType] || {
+          mimeType: "application/pdf",
+          extension: ".pdf",
+        };
+        downloadUrl = new URL(
+          `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}/export`
+        );
+        downloadUrl.searchParams.set("mimeType", exportFormat.mimeType);
+        contentType = exportFormat.mimeType;
+        if (!importedName.toLowerCase().endsWith(exportFormat.extension)) {
+          importedName += exportFormat.extension;
+        }
+      } else {
+        downloadUrl.searchParams.set("alt", "media");
+        downloadUrl.searchParams.set("supportsAllDrives", "true");
+      }
+
+      setAllUploads((prev) =>
+        prev.map((item) =>
+          item.id === tempId
+            ? { ...item, name: importedName, size: Number(metadata.size) || item.size }
+            : item
+        )
+      );
+
+      const downloadResponse = await fetch(downloadUrl, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!downloadResponse.ok) {
+        const errorData = await downloadResponse.json().catch(() => null);
+        throw new Error(
+          errorData?.error?.message ||
+            `Google Drive could not download this file (HTTP ${downloadResponse.status}).`
+        );
+      }
+
+      const blob = await downloadResponse.blob();
+      if (!blob.size) {
+        throw new Error("The selected Google Drive file is empty.");
+      }
+
+      const driveFile = new File([blob], importedName, { type: contentType });
+      setAllUploads((prev) =>
+        prev.map((item) =>
+          item.id === tempId ? { ...item, name: importedName, size: driveFile.size } : item
+        )
+      );
+
+      const { fileId, uploadUrl } = await initiateUpload(driveFile, dirId);
+      initiatedFileId = fileId;
+      setUploadStatusMap((prev) => ({ ...prev, [tempId]: "uploading" }));
+      await uploadToS3(uploadUrl, driveFile, fileId, (progress) => {
+        setProgressMap((prev) => ({ ...prev, [tempId]: progress }));
+      });
+      await completeUpload(fileId);
+      uploadCompleted = true;
+
       setProgressMap((prev) => ({ ...prev, [tempId]: 100 }));
       setUploadStatusMap((prev) => ({ ...prev, [tempId]: "success" }));
-      
+
       // Refresh directory items
       getDirectoryItems();
       if (refreshStorageRef.current) {
@@ -515,6 +588,19 @@ function DirectoryView() {
       
     } catch (error) {
       console.error("Import from Drive failed:", error);
+      if (initiatedFileId && !uploadCompleted) {
+        try {
+          const cleanupResponse = await fetch(`${BASE_URL}/file/uploads/cancel`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ fileId: initiatedFileId }),
+          });
+          await handleFetchErrors(cleanupResponse);
+        } catch (cleanupError) {
+          console.error("Failed to clean up incomplete Drive upload:", cleanupError);
+        }
+      }
       setErrorMessage("Failed to import file from Google Drive: " + error.message);
       showToast("Failed to import from Drive: " + error.message, "error");
       setUploadStatusMap((prev) => ({ ...prev, [tempId]: "error" }));

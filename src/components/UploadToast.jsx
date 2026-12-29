@@ -40,10 +40,8 @@ function UploadToast({ uploadQueue = [], progressMap = {}, statusMap = {}, error
 
     activeUploads.forEach((item) => {
       const status = statusMap[item.id] || (isUploading ? "uploading" : "queued");
-      if (item.isImport) {
-        if (status === "importing") importing += 1;
-        if (status === "success") completed += 1;
-        if (status === "error") failed += 1;
+      if (item.isImport && status === "importing") {
+        importing += 1;
         return;
       }
 
@@ -142,15 +140,17 @@ function UploadToast({ uploadQueue = [], progressMap = {}, statusMap = {}, error
                 <div className="drive-upload-file-body">
                   <div className="drive-upload-file-heading">
                     <p className="drive-upload-file-name" title={item.name}>{item.name}</p>
-                    <span className={`drive-upload-status is-${status}`}>{statusLabels[status] || statusLabels.queued}</span>
+                    <span className={`drive-upload-status is-${status}`}>
+                      {item.isImport && status === "uploading"
+                        ? "Uploading from Drive"
+                        : statusLabels[status] || statusLabels.queued}
+                    </span>
                   </div>
-                  {item.isImport ? (
+                  {item.isImport && status === "importing" ? (
                     <p className="drive-upload-file-meta">
-                      {status === "success"
-                        ? "Imported successfully"
-                        : status === "error"
-                          ? errorMap[item.id] || "Import failed"
-                          : "Progress will update when the import completes"}
+                      {item.size > 0
+                        ? `${formatSize(item.size)} · Preparing file from Google Drive…`
+                        : "Preparing file from Google Drive…"}
                     </p>
                   ) : (
                     <div className="drive-upload-file-meta">
