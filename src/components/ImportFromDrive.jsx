@@ -4,6 +4,7 @@ import { Alert, AlertDescription } from "./lightswind/alert";
 
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_DRIVE_CLIENT_ID;
 const API_KEY = import.meta.env.VITE_GOOGLE_DRIVE_API_KEY;
+const GOOGLE_DRIVE_PROJECT_NUMBER = "552073635965";
 const SCOPE = "https://www.googleapis.com/auth/drive.file";
 
 export default function ImportFromDrive({ onFilesSelected, className, disabled }) {
@@ -200,6 +201,7 @@ export default function ImportFromDrive({ onFilesSelected, className, disabled }
       const picker = new window.google.picker.PickerBuilder()
         .addView(view)
         .enableFeature(window.google.picker.Feature.MULTISELECT_ENABLED)
+        .setAppId(GOOGLE_DRIVE_PROJECT_NUMBER)
         .setOAuthToken(token)
         .setDeveloperKey(API_KEY)
         .setOrigin(window.location.protocol + "//" + window.location.host)
